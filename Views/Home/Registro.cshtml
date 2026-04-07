@@ -1,0 +1,46 @@
+﻿@model Login.Models.Usuario
+
+@{
+    ViewData["Title"] = "Registro";
+}
+
+<link rel="stylesheet" href="~/css/login.css" />
+<h2>Registrate gratis!</h2>
+
+<form asp-action="Registro" method="post">
+        
+    <div>
+        <label>Nombre</label>
+        <input asp-for="nombre" type="nombre" />
+    </div>
+
+    <div>
+        <label>Apellidos</label>
+        <input asp-for="apellidos" type="apellidos" />
+
+    </div>
+
+    <div>
+        <label>Email</label>
+        <input asp-for="email" type="email" />
+
+    </div>
+
+    <div>
+        <label>Contraseña</label>
+        <input asp-for="contraseña" type="contraseña" />
+    </div>
+
+    <div>
+        <label>Dni</label>
+        <input asp-for="dni" type="dni" />
+    </div>
+
+    <button type="submit">Registrar</button>
+
+</form>
+
+@if (ViewBag.Error != null)
+{
+    <p style="color:red">@ViewBag.Error</p>
+}
