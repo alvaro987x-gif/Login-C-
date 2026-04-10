@@ -8,6 +8,7 @@
         public string email { get; set; }   
         public string contraseña { get; set; }
         public string dni { get; set; }
+        public string telefono { get; set; }
 
     }
 }

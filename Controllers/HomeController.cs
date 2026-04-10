@@ -13,10 +13,12 @@ namespace Login.Controllers
         {
             connectionString = configuration.GetConnectionString("DefaultConnection");
         }
+
         public IActionResult Index()
         {
             return View();
         }
+
         public IActionResult Login()
         {
             return View();
@@ -26,10 +28,12 @@ namespace Login.Controllers
         public IActionResult Login(Usuario user)
         {
             bool usuarioValido = false;
+
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 con.Open();
                 string sql = "SELECT COUNT(*) FROM Usuarios WHERE email = @Email AND contraseña = @Contraseña";
+
                 using (SqlCommand cmd = new SqlCommand(sql, con))
                 {
                     cmd.Parameters.AddWithValue("@Email", user.email);
@@ -43,9 +47,11 @@ namespace Login.Controllers
                     }
                 }
             }
+
             if (usuarioValido)
             {
-                return RedirectToAction("Index");
+                HttpContext.Session.SetString("usuario", user.email);
+                return RedirectToAction("Usuarios");
             }
             else
             {
@@ -53,7 +59,6 @@ namespace Login.Controllers
                 return View();
             }
         }
-
 
         public IActionResult Registro()
         {
@@ -83,9 +88,9 @@ namespace Login.Controllers
                 }
 
                 string insertSql = @"INSERT INTO Usuarios 
-                                    (nombre, apellidos, email, contraseña, dni) 
+                                    (nombre, apellidos, email, contraseña, dni, telefono) 
                                     VALUES 
-                                    (@nombre, @apellidos, @email, @contraseña, @dni)";
+                                    (@nombre, @apellidos, @email, @contraseña, @dni, @telefono)";
 
                 using (SqlCommand cmd = new SqlCommand(insertSql, con))
                 {
@@ -94,6 +99,7 @@ namespace Login.Controllers
                     cmd.Parameters.AddWithValue("@email", user.email);
                     cmd.Parameters.AddWithValue("@contraseña", user.contraseña);
                     cmd.Parameters.AddWithValue("@dni", user.dni);
+                    cmd.Parameters.AddWithValue("@telefono", user.telefono);
 
                     cmd.ExecuteNonQuery();
                 }
@@ -102,7 +108,86 @@ namespace Login.Controllers
             return RedirectToAction("Login");
         }
 
+        public IActionResult Usuarios()
+        {
+            if (HttpContext.Session.GetString("usuario") == null)
+            {
+                return RedirectToAction("Login");
+            }
 
+            List<Usuario> lista = new List<Usuario>();
+
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                con.Open();
+                string sql = "SELECT * FROM Usuarios";
+
+                using (SqlCommand cmd = new SqlCommand(sql, con))
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        lista.Add(new Usuario
+                        {
+                            id = (int)reader["id"],
+                            nombre = reader["nombre"].ToString(),
+                            apellidos = reader["apellidos"].ToString(),
+                            email = reader["email"].ToString(),
+                            contraseña = reader["contraseña"].ToString(),
+                            dni = reader["dni"].ToString(),
+                            telefono = reader["telefono"].ToString()
+                        });
+                    }
+                }
+            }
+
+            return View("List", lista);
+        }
+
+        public IActionResult CambiarPassword()
+        {
+            if (HttpContext.Session.GetString("usuario") == null)
+            {
+                return RedirectToAction("Login");
+            }
+
+            return View();
+        }
+
+        [HttpPost]
+        public IActionResult CambiarPassword(string nuevaPassword)
+        {
+            string email = HttpContext.Session.GetString("usuario");
+
+            if (email == null)
+            {
+                return RedirectToAction("Login");
+            }
+
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                con.Open();
+
+                string sql = "UPDATE Usuarios SET contraseña = @pass WHERE email = @email";
+
+                using (SqlCommand cmd = new SqlCommand(sql, con))
+                {
+                    cmd.Parameters.AddWithValue("@pass", nuevaPassword);
+                    cmd.Parameters.AddWithValue("@email", email);
+
+                    cmd.ExecuteNonQuery();
+                }
+            }
+
+            ViewBag.Mensaje = "Contraseña actualizada";
+            return View();
+        }
+
+        public IActionResult Logout()
+        {
+            HttpContext.Session.Clear();
+            return RedirectToAction("Login");
+        }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()

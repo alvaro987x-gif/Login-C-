@@ -1,0 +1,38 @@
+﻿@model List<Login.Models.Usuario>
+
+<h2>Lista de Usuarios</h2>
+
+<h3>¿Deseas cambiar tu contraseña?</h3>
+
+<a asp-action="CambiarPassword">Cambiar contraseña</a>
+<br />
+<a asp-action="Logout">Cerrar sesión</a>
+
+<br />
+<br />
+
+<table border="1">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Apellidos</th>
+            <th>Email</th>
+            <th>DNI</th>
+            <th>Telefono</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var u in Model)
+        {
+            <tr>
+                <td>@u.id</td>
+                <td>@u.nombre</td>
+                <td>@u.apellidos</td>
+                <td>@u.email</td>
+                <td>@u.dni</td>
+                <td>@u.telefono</td>
+            </tr>
+        }
+    </tbody>
+</table>

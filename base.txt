@@ -1,0 +1,18 @@
+CREATE DATABASE Login;
+GO
+
+USE Login;
+GO
+
+CREATE TABLE Usuarios (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    nombre CHAR(100) NOT NULL,
+    apellidos CHAR(150) NOT NULL,
+    email CHAR(150) NOT NULL UNIQUE,
+    contraseña CHAR(255) NOT NULL,
+    dni CHAR(20) NOT NULL,
+    telefono CHAR(9) NOT NULL
+);
+
+INSERT INTO Usuarios (nombre, apellidos, email, contraseña, dni, telefono)
+VALUES ('Alvaro', 'Solis', 'alvaro987x@gmail.com', '123456', '12345678', '123456789');
